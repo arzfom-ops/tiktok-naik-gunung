@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#070b14" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta
+      name="description"
+      content="Game interaktif TikTok Live: bantu pendaki naik ke puncak atau sabotase dengan batu dan badai salju."
+    />
+    <title>Naik Gunung — Bantu vs Sabotase</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div id="app">
+      <main id="stage" class="stage">
+        <canvas id="scene" aria-label="Pemandangan gunung dan pendaki"></canvas>
+
+        <header class="hud hud-top">
+          <div class="brand">
+            <span class="brand-kicker">TikTok Live</span>
+            <h1 class="brand-title">
+              <span id="mountain-name">Semeru</span>
+              <small id="mountain-tagline">Jalur Mahameru</small>
+            </h1>
+          </div>
+          <div class="hud-badges">
+            <span class="badge" id="round-badge">Ronde 1</span>
+            <span class="badge" id="viewer-badge">👀 0</span>
+          </div>
+        </header>
+
+        <div class="hud hud-status">
+          <span class="live-chip" id="live-chip" data-status="idle">Mesin siap</span>
+          <button class="chip-button" id="retry-btn" type="button" hidden>Coba lagi</button>
+          <span class="gravity-chip" id="gravity-chip" data-active="false">Menempel di tebing</span>
+        </div>
+
+        <div class="altitude">
+          <div class="altitude-track">
+            <div class="altitude-fill" id="altitude-fill"></div>
+            <div class="altitude-ticks" id="altitude-ticks"></div>
+          </div>
+          <div class="altitude-readout">
+            <strong id="altitude-value">0</strong>
+            <span>/<span id="target-value">3000</span> m</span>
+            <em id="zone-label">Basecamp</em>
+          </div>
+        </div>
+
+        <section class="feed" id="feed" aria-live="polite" aria-label="Aktivitas penonton"></section>
+
+        <p class="quick-help" id="quick-help">
+          ❤️ +2m · 💬 +5m · ➕ Follow +20m · 🚀 Jetpack +50m · 🪨 −80m · 🌪️ −200m
+        </p>
+
+        <button
+          class="sim-toggle"
+          id="sim-toggle"
+          type="button"
+          aria-expanded="true"
+          aria-controls="sim-panel"
+          title="Tampilkan / sembunyikan panel simulasi"
+        >
+          🧪
+        </button>
+
+        <section class="sim-panel" id="sim-panel" aria-label="Panel simulasi">
+          <header class="sim-head">
+            <strong>Panel Simulasi</strong>
+            <button class="sim-close" id="sim-close" type="button" aria-label="Sembunyikan panel">×</button>
+          </header>
+          <div class="sim-grid">
+            <button type="button" data-sim="like">❤️ Test Like</button>
+            <button type="button" data-sim="comment">💬 Test Komen</button>
+            <button type="button" data-sim="follow">➕ Test Follow</button>
+            <button type="button" data-sim="jetpack">🚀 Test Jetpack</button>
+            <button type="button" data-sim="rock">🪨 Test Batu</button>
+            <button type="button" data-sim="blizzard">🌪️ Test Badai</button>
+          </div>
+          <div class="sim-row">
+            <button type="button" id="next-mountain">⛰️ Gunung Berikutnya</button>
+            <button type="button" id="safe-zone-toggle">📐 Zona aman</button>
+          </div>
+          <p class="sim-hint">Semua tombol memakai jalur event server yang sama dengan TikTok.</p>
+        </section>
+
+        <div class="mvp-overlay" id="mvp-overlay" hidden>
+          <div class="mvp-inner">
+            <p class="mvp-kicker">Puncak tercapai</p>
+            <h2 class="mvp-title" id="mvp-mountain">Semeru</h2>
+            <p class="mvp-sub">Kembang api 6 detik · gunung berikutnya segera dimulai</p>
+            <div class="mvp-cards">
+              <article class="mvp-card is-hero">
+                <span class="mvp-badge">🏆 Pahlawan Puncak</span>
+                <strong id="mvp-hero">—</strong>
+                <small id="mvp-hero-points"></small>
+              </article>
+              <article class="mvp-card is-villain">
+                <span class="mvp-badge">😈 Tukang Sabotase</span>
+                <strong id="mvp-saboteur">—</strong>
+                <small id="mvp-saboteur-points"></small>
+              </article>
+            </div>
+            <p class="mvp-next">Gunung berikutnya: <strong id="mvp-next">Rinjani</strong></p>
+          </div>
+        </div>
+
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+        <div class="safe-guide" id="safe-guide" hidden>
+          <span>Zona aman komentar TikTok (25% bawah)</span>
+        </div>
+
+        <section class="setup" id="setup">
+          <form class="setup-card" id="setup-form">
+            <p class="setup-kicker">Game TikTok Live</p>
+            <h1 class="setup-title">Naik Gunung</h1>
+            <p class="setup-subtitle">Bantu vs Sabotase</p>
+            <p class="setup-desc">
+              Penonton menaikkan pendaki lewat like, komentar, follow, dan gift. Gift sabotase
+              menjatuhkan batu serta badai salju.
+            </p>
+
+            <label class="field-label" for="username">Username TikTok (opsional)</label>
+            <input
+              class="field-input"
+              id="username"
+              name="username"
+              type="text"
+              placeholder="@namahost"
+              autocomplete="off"
+              autocapitalize="none"
+              spellcheck="false"
+              maxlength="60"
+            />
+            <p class="field-hint">Kosongkan untuk mode simulasi tanpa koneksi live.</p>
+
+            <label class="field-label" for="target">Target ketinggian (meter)</label>
+            <div class="field-inline">
+              <input
+                class="field-input"
+                id="target"
+                name="target"
+                type="number"
+                min="500"
+                max="9999"
+                step="100"
+                value="3000"
+                inputmode="numeric"
+              />
+              <span class="field-unit">m</span>
+            </div>
+            <div class="preset-row">
+              <button type="button" data-target="1500">1.500</button>
+              <button type="button" data-target="3000">3.000</button>
+              <button type="button" data-target="5000">5.000</button>
+            </div>
+
+            <button class="btn-primary" id="start-btn" type="submit">Mulai &amp; Aktifkan Suara</button>
+            <p class="setup-error" id="setup-error" role="alert"></p>
+
+            <ul class="setup-rules">
+              <li>❤️ Like +2 m · 💬 Komentar +5 m · ➕ Follow +20 m</li>
+              <li>🌹 Rose / Mawar: jetpack <strong>+50 m</strong></li>
+              <li>🪨 TikTok / Kopi: batu <strong>−80 m</strong></li>
+              <li>🌪️ Doughnut / Topi: badai salju <strong>−200 m</strong></li>
+            </ul>
+            <p class="setup-note">Tekan tombol sekali agar browser HP mengizinkan suara narator.</p>
+          </form>
+        </section>
+      </main>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script type="module" src="/js/app.js"></script>
+  </body>
+</html>
